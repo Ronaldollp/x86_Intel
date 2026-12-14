@@ -13,6 +13,7 @@ int main(int args, char* argv[]){
     sscanf(argv[3], "%c", &b);
 
     removerng(argv[1], a, b);
+    printf("%s\n", argv[1]);
 
     return 0;
 }
