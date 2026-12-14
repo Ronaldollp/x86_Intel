@@ -1,0 +1,55 @@
+# removerng — Eliminación de caracteres en un rango ASCII (x86 32-bit + C)
+
+Programa híbrido en **C** y **ensamblador x86 de 32 bits (NASM)** que recibe una cadena de texto y dos caracteres límite (`a` y `b`, con `a < b`), elimina de la cadena todos los caracteres cuyo código ASCII se encuentre dentro del rango `[a, b]` (inclusive) y muestra el resultado por consola.
+
+## Estructura del proyecto
+
+* `removerng.h`: cabecera con la declaración de la función `char *removerng(char *s, char a, char b)`.
+* `removerng.s`: implementación en ensamblador x86 de 32 bits (sintaxis NASM, formato `elf32`) siguiendo la convención de llamada System V i386.
+* `main.c`: programa principal en C encargado de validar argumentos de línea de comandos, invocar a `removerng` y mostrar la salida.
+* `Makefile`: automatiza el ensamblado, la compilación, el enlazado (`-m32`, `-z noexecstack`) y la limpieza de ficheros temporales.
+
+## Qué hace el programa
+
+1. **Validación en C (`main.c`)**:
+   * Comprueba que se hayan pasado al menos tres argumentos útiles (`cadena`, `char_a`, `char_b`).
+   * Extrae los límites `a = argv[2][0]` y `b = argv[3][0]`.
+   * Verifica que `a < b`; si no se cumple, informa del error y termina con código `-1`.
+2. **Filtrado en ensamblador (`removerng.s`)**:
+   * Recorre la cadena `s` carácter a carácter hasta encontrar el terminador nulo (`'\0'`, valor `0`).
+   * Si un carácter `c` cumple `a <= c <= b`, se omite (queda eliminado).
+   * Si un carácter `c` queda fuera del rango (`c < a` o `c > b`), se conserva.
+   * Compacta los caracteres conservados sobre el mismo búfer en memoria (*in-place*), añade el terminador nulo final `'\0'` y devuelve el puntero original `s` en `eax`.
+3. **Salida en C (`main.c`)**:
+   * Imprime la cadena resultante por `stdout` seguida de un salto de línea y retorna `0`.
+
+## Funcionamiento algorítmico
+
+El algoritmo utiliza la técnica de **dos punteros sobre el mismo búfer** (sin reservar memoria adicional ni duplicar la cadena):
+
+* **Puntero de lectura (`esi`)**: avanza en cada iteración leyendo el carácter actual (`al`).
+* **Puntero de escritura (`edi`)**: apunta a la posición donde debe colocarse el siguiente carácter válido; solo avanza cuando un carácter se conserva.
+* **Límite inferior (`dl` = `a`) y límite superior (`dh` = `b`)**: se cargan una vez al inicio para comparar cada byte sin accesos repetidos a la pila.
+
+### Pseudocódigo del algoritmo
+
+```text
+función removerng(puntero s, byte a, byte b):
+    lectura  <- s
+    escritura <- s
+
+    mientras cierto:
+        c <- *lectura
+        lectura <- lectura + 1
+
+        si c == 0:
+            romper bucle
+
+        si (c < a) o (c > b):
+            *escritura <- c
+            escritura <- escritura + 1
+        // Si a <= c <= b: no se escribe c y 'escritura' no avanza,
+        // por lo que los siguientes caracteres válidos sobreescribirán c.
+
+    *escritura <- 0
+    devolver s
