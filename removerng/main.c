@@ -1,24 +1,24 @@
-// Bloque de cabeceras: incluye la entrada/salida estándar de C y la declaración de la función en ensamblador.
-#include <stdio.h> // Permite usar printf para mostrar mensajes de uso, errores o el resultado final en la terminal.
-#include "removerng.h" // Declara char *removerng(char *s, char a, char b) para que el compilador verifique tipos al llamarla desde main.
+// Bloque de cabeceras: incluye la E/S estándar de C y la cabecera de removerng.
+#include <stdio.h> // Proporciona printf para mostrar mensajes o resultados en consola.
+#include "removerng.h" // Declara char *removerng(char *s, char a, char b) para comprobar tipos en compilación.
 
-// Bloque principal de ejecución: valida los argumentos de línea de comandos, invoca removerng e imprime el resultado.
-int main(int argc, char *argv[]) { // Función principal: argc indica cuántos argumentos se pasaron (incluido el nombre del programa) y argv contiene cada texto.
-    if (argc < 4) { // Verifica que existan al menos 4 elementos en argv: programa, cadena, carácter inicial 'a' y carácter final 'b'.
-        printf("Usage: %s <string> <char_a> <char_b>\n", argv[0]); // Informa al usuario cómo invocar el programa (argv[0] es el nombre del ejecutable).
-        return -1; // Finaliza el programa con código de error -1 porque faltan parámetros necesarios para operar.
-    } // Fin de la comprobación del número de argumentos.
+// Bloque principal: valida argumentos de línea de comandos, llama a removerng e imprime el resultado.
+int main(int argc, char *argv[]) { // Recibe el número de argumentos (argc) y el arreglo de cadenas (argv).
+    if (argc < 4) { // Comprueba que existan al menos 4 elementos en argv: programa, cadena, char_a y char_b.
+        printf("Usage: %s <string> <char_a> <char_b>\n", argv[0]); // Muestra cómo invocar el programa si faltan argumentos.
+        return -1; // Finaliza con código -1 por falta de parámetros.
+    } // Fin de la comprobación de argc.
 
-    char a = argv[2][0]; // Toma el primer carácter del segundo argumento como límite inferior 'a' del rango a eliminar.
-    char b = argv[3][0]; // Toma el primer carácter del tercer argumento como límite superior 'b' del rango a eliminar.
+    char a = argv[2][0]; // Toma el primer carácter del segundo argumento como límite inferior 'a'.
+    char b = argv[3][0]; // Toma el primer carácter del tercer argumento como límite superior 'b'.
 
-    if (a >= b) { // Comprueba que 'a' sea estrictamente menor que 'b', tal como especifica el enunciado del ejercicio (a < b).
-        printf("Invalid range: expected char_a < char_b.\n"); // Muestra un mensaje claro si el rango está invertido o vacío.
-        return -1; // Sale con -1 para no ejecutar la función con un rango inválido.
-    } // Fin de la validación del rango de caracteres.
+    if (a >= b) { // Verifica que el rango cumpla a < b según el enunciado del ejercicio.
+        printf("Invalid range: expected char_a < char_b.\n"); // Informa si a no es estrictamente menor que b.
+        return -1; // Sale con código -1 ante un rango inválido.
+    } // Fin de la validación del rango.
 
-    char *result = removerng(argv[1], a, b); // Llama a la función en ensamblador pasando la cadena (argv[1]) y los límites a y b, guardando el puntero retornado.
-    printf("%s\n", result); // Imprime en consola la cadena resultante seguida de un salto de línea.
+    char *result = removerng(argv[1], a, b); // Llama a la función en ensamblador y guarda el puntero devuelto.
+    printf("%s\n", result); // Imprime la cadena resultante seguida de un salto de línea.
 
-    return 0; // Devuelve 0 al sistema operativo para indicar que el programa terminó correctamente.
-} // Fin de la función main.
+    return 0; // Indica que el programa finalizó correctamente.
+} // Fin de main.
