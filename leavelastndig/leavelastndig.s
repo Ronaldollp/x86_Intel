@@ -6,7 +6,7 @@ global leavelastndig ; Hace visible la etiqueta leavelastndig fuera de este obje
 
 ; Bloque de prólogo y carga de argumentos: configura el marco System V i386, salva registros no volátiles y lee s y n.
 leavelastndig: ; Punto de entrada de la función leavelastndig.
-    push ebp ; Guarda ebp previo en la pila porque es un registro preservado por la función llamada (callee-saved).
+    push ebp ; Guarda ebp previo porque es un registro preservado por la función llamada (callee-saved).
     mov ebp, esp ; Establece ebp en el tope de la pila para acceder a argumentos con desplazamientos fijos.
     push ebx ; Guarda ebx en la pila para cumplir con la convención System V i386.
     push esi ; Guarda esi en la pila porque se usará como puntero de recorrido/lectura.
@@ -15,6 +15,7 @@ leavelastndig: ; Punto de entrada de la función leavelastndig.
     mov esi, [ebp + 8] ; Carga en esi el puntero a la cadena s (primer argumento, en [ebp + 8]).
     mov ecx, [ebp + 12] ; Carga en ecx el entero n (segundo argumento, en [ebp + 12]).
     mov edi, esi ; Inicializa edi en el inicio de s para compactar el resultado in-place en el mismo búfer.
+    xor ebx, ebx ; Pone ebx a 0 para llevar el conteo de dígitos desde cero sin basura residual.
 
     cmp ecx, 0 ; Comprueba si n es menor o igual que 0.
     jle write_null ; Si n <= 0, no hay que conservar ningún dígito: salta directamente a poner '\0' en [edi].
